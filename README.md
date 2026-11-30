@@ -10,7 +10,7 @@ PTU 脚本需显式指定 `--dry-run` 才会只读预览。以下命令均在仓
 | --- | --- | --- |
 | [networking/](networking/) | 配置 IP 白名单或允许所有网络，包含离线测试 | [中文](networking/README.zh-CN.md) / [English](networking/README.md) |
 | [guardrails/](guardrails/) | 配置内容过滤策略并分配到模型部署，包含离线测试 | [English](guardrails/README.md) |
-| [deployments/](deployments/) | 创建或删除 PTU 部署，配置 Global Standard 溢出 | [使用说明](#ptu-部署) |
+| [deployments/](deployments/) | 创建或删除 PTU 部署，配置 Global Standard 溢出 | [中文](deployments/README.md) |
 
 源码与对应的 `test_*.py` 测试保留在各功能目录中。
 
@@ -31,24 +31,6 @@ python3 guardrails/apply_lowest_guardrail.py --help
 
 应用前检查目标范围和变更内容。网络规则可能中断现有客户端连接；
 内容过滤配置可能受 Azure 审批和平台管理的控制限制。
-
-## PTU 部署
-
-使用 Foundry **账户**的 ARM 资源 ID（不是项目 ID 或 URL），以及同时支持
-`GlobalProvisionedManaged` 和 `GlobalStandard` 的 OpenAI 模型 ID：
-
-```bash
-ACCOUNT_ID='/subscriptions/<subscription-id>/resourceGroups/<resource-group>/providers/Microsoft.CognitiveServices/accounts/<account-name>'
-MODEL='<model-id>'
-
-./deployments/foundry_ptu.sh deploy "$ACCOUNT_ID" --model "$MODEL" --dry-run
-./deployments/foundry_ptu.sh delete "$ACCOUNT_ID" --model "$MODEL" --dry-run
-```
-
-预览仍需登录 Azure CLI 并能读取目标账户。确认后，部署时去掉 `--dry-run`，
-删除时将 `--dry-run` 换为 `--yes`。
-部署默认创建 `<model>-ptu`，并创建或复用同版本的 `<model>-global-standard` 作为溢出目标。
-删除只移除 PTU 部署，保留溢出部署。
 
 ## 本地运行文件
 

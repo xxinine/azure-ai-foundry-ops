@@ -16,12 +16,13 @@ confirmed=false
 usage() {
     cat <<'EOF'
 Usage:
-  foundry_ptu.sh deploy ACCOUNT_ID --model MODEL [--name NAME] [--dry-run] [--wait]
+  foundry_ptu.sh deploy RESOURCE_ID --model MODEL [--name NAME] [--dry-run] [--wait]
                        [--model-version VERSION] [--ptu COUNT] [--sku GlobalProvisionedManaged]
                        [--spillover-name NAME] [--spillover-capacity COUNT]
-  foundry_ptu.sh delete ACCOUNT_ID --model MODEL [--name NAME] (--yes | --dry-run)
+  foundry_ptu.sh delete RESOURCE_ID --model MODEL [--name NAME] (--yes | --dry-run)
 
-ACCOUNT_ID must be a Foundry account ARM resource ID ending in /accounts/<name>.
+For RESOURCE_ID, copy the Resource ID from the Foundry account's Resource JSON
+in the Azure portal. It must end in /accounts/<name>.
 Deploy creates MODEL-ptu with GlobalProvisionedManaged and sets traffic
 spillover to MODEL-global-standard, an active GlobalStandard deployment of
 the same OpenAI model and version. Defaults use catalog minimum capacities.
@@ -98,7 +99,7 @@ while (( $# )); do
             ;;
         -*) usage_error "Unknown option: $1" ;;
         *)
-            [[ -z $resource_id ]] || usage_error "Specify one account resource ID."
+            [[ -z $resource_id ]] || usage_error "Specify one Resource ID."
             resource_id=$1
             ;;
     esac
@@ -108,7 +109,7 @@ done
 guid='[[:xdigit:]]{8}-[[:xdigit:]]{4}-[[:xdigit:]]{4}-[[:xdigit:]]{4}-[[:xdigit:]]{12}'
 account_pattern="^/subscriptions/($guid)/resourceGroups/([[:alnum:]_.()-]{1,90})/providers/Microsoft\.CognitiveServices/accounts/([a-z0-9][a-z0-9_.-]{1,63})/?$"
 shopt -s nocasematch
-[[ $resource_id =~ $account_pattern ]] || usage_error "Use an account ARM resource ID, not a project ID or URL."
+[[ $resource_id =~ $account_pattern ]] || usage_error "Use the Foundry account's Resource ID, not a project ID or URL."
 subscription=${BASH_REMATCH[1]}
 group=${BASH_REMATCH[2]}
 account=${BASH_REMATCH[3]}
