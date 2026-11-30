@@ -1,4 +1,6 @@
 __pycache__/
 *.py[cod]
+/.local/
+*.log
 /foundry-network-backup-*.json
 /foundry-network-verification-*.json
